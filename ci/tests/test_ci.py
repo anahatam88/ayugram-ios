@@ -23,9 +23,16 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(config['sg_config'], '')
         self.assertEqual(config['is_internal_build'], 'true')
 
-    def test_missing_secrets_fail_without_echoing_values(self):
+    def test_unsigned_build_uses_safe_signing_placeholders(self):
         del self.env['APPLE_TEAM_ID']
-        with self.assertRaisesRegex(ValueError, 'APPLE_TEAM_ID') as error:
+        del self.env['APP_BUNDLE_ID']
+        config = ci.build_configuration(self.env)
+        self.assertEqual(config['team_id'], '0000000000')
+        self.assertEqual(config['bundle_id'], 'com.anahatam88.ayugram')
+
+    def test_missing_telegram_secrets_fail_without_echoing_values(self):
+        del self.env['TELEGRAM_API_ID']
+        with self.assertRaisesRegex(ValueError, 'TELEGRAM_API_ID') as error:
             ci.build_configuration(self.env)
         self.assertNotIn(self.env['TELEGRAM_API_HASH'], str(error.exception))
 

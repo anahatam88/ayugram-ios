@@ -6,7 +6,8 @@
 - Bazel из `versions.json`;
 - собственные `TELEGRAM_API_ID` и `TELEGRAM_API_HASH` с `my.telegram.org`;
 - уникальный bundle ID;
-- Apple Team ID для подписи устройства.
+- Apple Team ID нужен только для собственной платной подписи; unsigned-сборка
+  использует безопасный placeholder и затем переподписывается SideStore/AltStore.
 
 Windows не может локально собрать iOS-приложение. GitHub Actions может запустить
 сборку только на runner, где установлена требуемая версия Xcode.
@@ -17,17 +18,16 @@ Windows не может локально собрать iOS-приложение
 
 - `TELEGRAM_API_ID`;
 - `TELEGRAM_API_HASH`;
-- `APPLE_TEAM_ID`;
-- `APP_BUNDLE_ID` (например, `com.example.ayugram`).
+- `APPLE_TEAM_ID` — необязательно для unsigned-сборки;
+- `APP_BUNDLE_ID` — необязательно, по умолчанию `com.anahatam88.ayugram`.
 
 Не присылайте эти значения в чат и не сохраняйте их в файлах репозитория.
 
 ## Runner
 
-Workflow `.github/workflows/ayugram-ios.yml` ожидает label runner в переменной
-репозитория `AYUGRAM_RUNNER`. Upstream по умолчанию использует `xcode-27`.
-Если GitHub-hosted runner с нужным Xcode недоступен, нужен внешний macOS runner
-или Mac. Без него можно запускать только независимые Swift-тесты.
+Workflow `.github/workflows/ayugram-ios.yml` использует официальный GitHub-hosted
+runner `xcode-27`, где установлен Xcode 27.1. При необходимости label можно
+переопределить переменной репозитория `AYUGRAM_RUNNER`.
 
 ## Запуск
 

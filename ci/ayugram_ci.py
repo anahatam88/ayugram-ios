@@ -61,11 +61,16 @@ def run_build(args, cwd=None):
 
 
 def build_configuration(env):
-    required = ['TELEGRAM_API_ID', 'TELEGRAM_API_HASH', 'APPLE_TEAM_ID', 'APP_BUNDLE_ID']
+    required = ['TELEGRAM_API_ID', 'TELEGRAM_API_HASH']
     missing = [key for key in required if not env.get(key, '').strip()]
     if missing:
         raise ValueError('Missing GitHub Secrets: ' + ', '.join(missing))
     values = {key: env[key].strip() for key in required}
+    # Unsigned CI does not need an Apple membership. These placeholders only
+    # preserve the bundle/app-group entitlements for AltStore/SideStore to
+    # replace while applying the user's real free Apple signature.
+    values['APPLE_TEAM_ID'] = env.get('APPLE_TEAM_ID', '').strip() or '0000000000'
+    values['APP_BUNDLE_ID'] = env.get('APP_BUNDLE_ID', '').strip() or 'com.anahatam88.ayugram'
     checks = {
         'TELEGRAM_API_ID': r'[1-9][0-9]{0,9}',
         'TELEGRAM_API_HASH': r'[0-9a-fA-F]{32}',
